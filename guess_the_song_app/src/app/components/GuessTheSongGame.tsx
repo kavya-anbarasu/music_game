@@ -39,10 +39,10 @@ import { TodaysSetList } from './TodaysSetList';
 export default function GuessTheSongGame(props: { lang: Language }) {
   const { lang } = props;
   const [playDate, setPlayDate] = useState(todayPacific());
-  const { songs, loading, error, sets, selectedSetId, setSelectedSetId, minPlayDate, maxPlayDate } = useTodaysSongs(
-    lang,
-    playDate
-  );
+  const {
+    songs, loading, error, sets, selectedSetId, setSelectedSetId,
+    minPlayDate, maxPlayDate, previousPlayDate, nextPlayDate,
+  } = useTodaysSongs(lang, playDate);
   const [mode, setMode] = useState<'daily' | 'free'>('daily');
   const [freePlayState, setFreePlayState] = useState<FreePlayState | null>(null);
   const [leaderboardAck, setLeaderboardAck] = useState(false);
@@ -387,15 +387,38 @@ export default function GuessTheSongGame(props: { lang: Language }) {
                 Song {songIndex + 1} / {activeSongs.length} • Clip: {seconds}s
               </div>
             )}
-            <div className="flex items-center gap-2">
+            <div role="group" aria-label="Browse game days" className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                className="h-11 w-11 shrink-0"
+                aria-label="Previous game day"
+                title="Previous game day"
+                disabled={!previousPlayDate}
+                onClick={() => previousPlayDate && setPlayDate(previousPlayDate)}
+              >
+                <span aria-hidden="true" className="text-xl leading-none">←</span>
+              </Button>
               <TextInput
                 type="date"
                 value={playDate}
                 min={minPlayDate ?? undefined}
                 max={maxPlayDate ?? todayPacific()}
                 onChange={(e) => setPlayDate(e.target.value)}
+                aria-label="Play date"
                 className="w-auto min-w-[150px] text-xs sm:text-sm"
               />
+              <Button
+                type="button"
+                size="sm"
+                className="h-11 w-11 shrink-0"
+                aria-label="Next game day"
+                title="Next game day"
+                disabled={!nextPlayDate}
+                onClick={() => nextPlayDate && setPlayDate(nextPlayDate)}
+              >
+                <span aria-hidden="true" className="text-xl leading-none">→</span>
+              </Button>
             </div>
           </div>
         </div>
