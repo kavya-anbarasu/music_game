@@ -36,13 +36,25 @@ import { TextInput } from './ui/TextInput';
 import { Card } from './ui/Card';
 import { TodaysSetList } from './TodaysSetList';
 
+// Shift date-only values in UTC so daylight-saving changes cannot skip a calendar day.
+function shiftPlayDate(value: string, offset: -1 | 1): string | null {
+  if (!value) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+
 export default function GuessTheSongGame(props: { lang: Language }) {
   const { lang } = props;
   const [playDate, setPlayDate] = useState(todayPacific());
-  const { songs, loading, error, sets, selectedSetId, setSelectedSetId, minPlayDate, maxPlayDate } = useTodaysSongs(
-    lang,
-    playDate
-  );
+  const {
+    songs, loading, error, sets, selectedSetId, setSelectedSetId,
+    minPlayDate, maxPlayDate,
+  } = useTodaysSongs(lang, playDate);
+  const lastBrowseDate = maxPlayDate ?? todayPacific();
+  const previousPlayDate = shiftPlayDate(playDate, -1);
+  const nextPlayDate = shiftPlayDate(playDate, 1);
   const [mode, setMode] = useState<'daily' | 'free'>('daily');
   const [freePlayState, setFreePlayState] = useState<FreePlayState | null>(null);
   const [leaderboardAck, setLeaderboardAck] = useState(false);
@@ -387,15 +399,38 @@ export default function GuessTheSongGame(props: { lang: Language }) {
                 Song {songIndex + 1} / {activeSongs.length} • Clip: {seconds}s
               </div>
             )}
-            <div className="flex items-center gap-2">
+            <div role="group" aria-label="Browse game days" className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                className="h-11 w-11 shrink-0"
+                aria-label="Previous game day"
+                title="Previous game day"
+                disabled={!previousPlayDate || (!!minPlayDate && previousPlayDate < minPlayDate)}
+                onClick={() => previousPlayDate && setPlayDate(previousPlayDate)}
+              >
+                <span aria-hidden="true" className="text-xl leading-none">←</span>
+              </Button>
               <TextInput
                 type="date"
                 value={playDate}
                 min={minPlayDate ?? undefined}
-                max={maxPlayDate ?? todayPacific()}
+                max={lastBrowseDate}
                 onChange={(e) => setPlayDate(e.target.value)}
+                aria-label="Play date"
                 className="w-auto min-w-[150px] text-xs sm:text-sm"
               />
+              <Button
+                type="button"
+                size="sm"
+                className="h-11 w-11 shrink-0"
+                aria-label="Next game day"
+                title="Next game day"
+                disabled={!nextPlayDate || nextPlayDate > lastBrowseDate}
+                onClick={() => nextPlayDate && setPlayDate(nextPlayDate)}
+              >
+                <span aria-hidden="true" className="text-xl leading-none">→</span>
+              </Button>
             </div>
           </div>
         </div>
