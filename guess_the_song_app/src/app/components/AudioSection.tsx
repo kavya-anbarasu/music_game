@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react';
 import { Card } from './ui/Card';
 
-export function AudioSection(props: { audioUrl: string | null; audioKey: string }) {
-  const { audioUrl, audioKey } = props;
+export function AudioSection(props: { audioUrl: string | null; audioKey: string; loading?: boolean }) {
+  const { audioUrl, audioKey, loading } = props;
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function AudioSection(props: { audioUrl: string | null; audioKey: string 
       {audioUrl ? (
         <audio className="w-full" ref={audioRef} key={audioKey} controls src={audioUrl} />
       ) : (
-        <div className="text-sm opacity-70">No audio available.</div>
+        <div className="text-sm opacity-70">{loading ? "Loading audio…" : "No audio available."}</div>
       )}
     </Card>
   );
