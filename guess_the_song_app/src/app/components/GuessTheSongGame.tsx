@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTodaysSongs } from '@/lib/useTodaysSongs';
-import { audioPublicUrl, clipObjectPath } from '@/lib/storage';
+import { audioPublicUrl, clipObjectPath, compactAudioPublicUrl } from '@/lib/storage';
 import englishSongs from '@/data/english_songs.json';
 import tamilSongs from '@/data/tamil_songs.json';
 import { buildOptionPools } from '@/lib/gts/options';
@@ -24,6 +24,7 @@ import { revealIndexFromSeconds, secondsFromRevealIndex } from '@/lib/gts/reveal
 import { matchSingerPick, matchTextExact } from '@/lib/gts/matchers';
 import { scoreSong } from '@/lib/gts/scoring';
 import { AudioSection } from './AudioSection';
+import { CompactAudioSection } from './CompactAudioSection';
 import { GuessSection } from './GuessSection';
 import { HintsSection } from './HintsSection';
 import { BonusSection } from './BonusSection';
@@ -558,7 +559,15 @@ export default function GuessTheSongGame(props: { lang: Language }) {
               </div>
             )}
 
-            <AudioSection audioUrl={audioUrl} audioKey={`${currentSongId}-${seconds}`} />
+            {process.env.NEXT_PUBLIC_COMPACT_AUDIO === '1' && currentSongId ? (
+              <CompactAudioSection
+                compactUrl={compactAudioPublicUrl(lang, currentSongId)}
+                seconds={seconds}
+                legacyUrl={audioUrl}
+              />
+            ) : (
+              <AudioSection audioUrl={audioUrl} audioKey={`${currentSongId}-${seconds}`} />
+            )}
 
             <GuessSection
               locked={locked}
