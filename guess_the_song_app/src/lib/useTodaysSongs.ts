@@ -16,12 +16,6 @@ export function useTodaysSongs(lang: Language, playDate?: string) {
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
   const [minPlayDate, setMinPlayDate] = useState<string | null>(null);
   const [maxPlayDate, setMaxPlayDate] = useState<string | null>(null);
-  const [adjacentDates, setAdjacentDates] = useState<{
-    lang: Language;
-    date: string;
-    previous: string | null;
-    next: string | null;
-  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,49 +139,6 @@ export function useTodaysSongs(lang: Language, playDate?: string) {
     };
   }, [lang]);
 
-  const targetDate = playDate ?? todayPacific();
-
-  useEffect(() => {
-    if (!targetDate) return;
-    let cancelled = false;
-
-    async function run() {
-      const [previous, next] = await Promise.all([
-        supabase
-          .from('daily_sets')
-          .select('play_date')
-          .eq('language', lang)
-          .lt('play_date', targetDate)
-          .order('play_date', { ascending: false })
-          .limit(1),
-        supabase
-          .from('daily_sets')
-          .select('play_date')
-          .eq('language', lang)
-          .gt('play_date', targetDate)
-          .order('play_date', { ascending: true })
-          .limit(1),
-      ]);
-
-      if (!cancelled) {
-        setAdjacentDates({
-          lang,
-          date: targetDate,
-          previous: previous.data?.[0]?.play_date ?? null,
-          next: next.data?.[0]?.play_date ?? null,
-        });
-      }
-    }
-
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [lang, targetDate]);
-
-  // Don't let a rapid click use a neighbor from the previous date or language.
-  const neighbors = adjacentDates?.lang === lang && adjacentDates.date === targetDate ? adjacentDates : null;
-
   return {
     songs,
     loading,
@@ -197,7 +148,5 @@ export function useTodaysSongs(lang: Language, playDate?: string) {
     setSelectedSetId,
     minPlayDate,
     maxPlayDate,
-    previousPlayDate: neighbors?.previous ?? null,
-    nextPlayDate: neighbors?.next ?? null,
   };
 }
